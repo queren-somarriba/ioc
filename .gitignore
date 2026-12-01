@@ -217,8 +217,16 @@ __marimo__/
 .streamlit/secrets.toml
 
 
-# IOC 
+# IOC: never push models, embeddings or a populated vector store
 /data/chroma/
 .models/
 *.ioc.tmp
-#Ignore chroma and models in order not to push models and database in the git repository
+
+bin
+docker/docker
+.*.swp
+a.out
+.DS_Store
+*.test
+.git/
+pyenv
