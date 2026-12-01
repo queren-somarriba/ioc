@@ -8,10 +8,24 @@ from ollama_client import OLLAMA_HOST, TIMEOUT, OllamaError
 from retrieval import (retrieve, index_status, list_files,
                        file_chunks, list_chunks)
 from ask import ask
+from ioc_index import Indexer, Settings, Watcher
+from contextlib import asynccontextmanager
+import retrieval   
 
-app = FastAPI(title="Proxy API Ollama", version="1.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = Settings.from_env()
+    indexer = Indexer(settings)
+    indexer.sync()
+    retrieval._collection = indexer.store.collection
+    watcher = Watcher(indexer).start()
+    try:
+        yield
+    finally:
+        watcher.stop()
 
 
+app = FastAPI(title="Proxy API Ollama", version="1.1.0", lifespan=lifespan)
 # ==========================================
 # PYDANTIC MODEL
 # ==========================================
