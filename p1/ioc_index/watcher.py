@@ -16,6 +16,8 @@ class _Handler(FileSystemEventHandler):
         self.watcher = watcher
 
     def on_any_event(self, event) -> None:
+        if event.event_type in ("opened", "closed_no_write"):
+            return
         if event.is_directory:
             return 
         self.watcher._handle(event.src_path)

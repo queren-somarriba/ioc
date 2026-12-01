@@ -91,3 +91,9 @@ venv/
 */*.swp
 */*/*.swp
 */*/*/*.swp
+
+# IoC
+data/
+.models/
+notes_app/
+.vscode/

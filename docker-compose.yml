@@ -15,7 +15,9 @@ services:
       retries: 360  # =~ 30 minutes
 
   api:
-    build: ./p2/api
+    build:
+      context: .
+      dockerfile: p2/api/Dockerfile
     container_name: ioc_fastapi
     ports:
     - "8000:8000"
@@ -24,12 +26,15 @@ services:
     - OLLAMA_READ_TIMEOUT=${OLLAMA_READ_TIMEOUT:-300}
     - CHROMA_PATH=/data/chroma
     - TARGET_PATH=/workspace/
+    - IOC_TARGET=/workspace/
+    - IOC_MODEL_CACHE=/models
     - ASK_MODEL=qwen2.5:3b
     - CODE_MODEL=qwen2.5-coder:3b
     depends_on:
       ollama:
         condition: service_healthy
     volumes:
+    - ./data/models:/models:z
     - ./data/chroma:/data/chroma:z
     - ./notes_app:/workspace:ro,z
 
