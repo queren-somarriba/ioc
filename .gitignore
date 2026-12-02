@@ -26,9 +26,6 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# PyInstaller
-#   Usually these files are written by a python script from a template
-#   before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
 
@@ -201,7 +198,7 @@ cython_debug/
 #   can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
 #   and can be added to the global gitignore or merged into this file. However, if you prefer, you
 #   could uncomment the following to ignore the entire vscode folder
-# .vscode/
+ .vscode/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
@@ -220,6 +217,11 @@ __marimo__/
 .streamlit/secrets.toml
 
 
+# IOC: never push models, embeddings or a populated vector store
+/data/
+.models/
+*.ioc.tmp
+
 bin
 docker/docker
 .*.swp
@@ -228,3 +230,4 @@ a.out
 *.test
 .git/
 pyenv
+.vscode
