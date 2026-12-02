@@ -105,7 +105,7 @@ def render_overview() -> None:
                         ui.label(path).classes("text-xs font-mono text-slate-200")
                         with ui.row().classes("items-center gap-2 w-48"):
                             ui.label(f"{count} chunks").classes("text-xs text-slate-400 w-16 text-right")
-                            ui.linear_progress(value=min(count / max_c, 1.0)).classes("flex-1")
+                            ui.linear_progress(value=round(min(count / max_c, 1.0), 2)).classes("flex-1")
 
         with ui.card().classes("w-full bg-slate-900 border border-slate-800"):
             ui.label("LIVE ACTIVITY").classes("text-xs font-semibold tracking-wider text-slate-400 mb-2")
