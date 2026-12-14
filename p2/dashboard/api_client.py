@@ -66,3 +66,11 @@ class ArchitectApiClient:
         return await self._request(
             self._llm_client, "POST", "/ask", json={"question": question, "k": k}
         )
+
+    async def post_patch(self, intent: str, k: int = 5) -> dict[str, Any]:
+        """POST /patch {intent, k} -> LoopResult as a dict.
+
+        TODO: same as post_ask. The loop can call the model 3 times: check
+        that the _llm_client timeout (300 s) is enough, or give it its own.
+        """
+        raise NotImplementedError

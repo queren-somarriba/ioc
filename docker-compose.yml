@@ -36,7 +36,7 @@ services:
     volumes:
     - ./data/models:/models:z
     - ./data/chroma:/data/chroma:z
-    - ./notes_app:/workspace:ro,z
+    - ./notes_app:/workspace:z
 
   dashboard:
     build:

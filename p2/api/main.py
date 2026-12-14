@@ -9,8 +9,11 @@ from retrieval import (retrieve, index_status, list_files,
                        file_chunks, list_chunks)
 from ask import ask
 from ioc_index import Indexer, Settings, Watcher
+from ioc_patch import PatchLoop
 from contextlib import asynccontextmanager
-import retrieval   
+from dataclasses import asdict
+import ollama_client
+import retrieval
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -19,6 +22,8 @@ async def lifespan(app: FastAPI):
     indexer.sync()
     retrieval._collection = indexer.store.collection
     watcher = Watcher(indexer).start()
+    app.state.indexer = indexer
+    app.state.watcher = watcher
     try:
         yield
     finally:
@@ -59,6 +64,11 @@ class ContextRequest(BaseModel):
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1)
     k: int = Field(5, ge=1, le=10)
+
+
+class PatchRequest(BaseModel):
+    intent: str = Field(..., min_length=1, description="What the patch must do")
+    k: int = Field(5, ge=1, le=10, description="Number of chunks given to the model")
 
 
 # ==========================================
@@ -170,3 +180,22 @@ def chunks(offset: int = Query(0, ge=0),
 @app.post("/ask")
 def ask_route(payload: AskRequest):
     return ask(payload.question, payload.k)
+
+
+@app.post("/patch")
+def patch_route(payload: PatchRequest):
+    """Runs the patch loop for an intent and returns every attempt and the final patch."""
+    indexer = app.state.indexer
+    target = indexer.settings.target
+
+    def reindex(paths: list[str]) -> None:
+        for rel in paths:
+            if (target / rel).is_file():
+                indexer.index_file(rel)
+            else:
+                indexer.remove_file(rel)
+
+    loop = PatchLoop(target, retrieve, ollama_client.chat, retrieval.CODE_MODEL, reindex)
+    with app.state.watcher._lock:   # the watcher waits: it never indexes a half-done attempt
+        result = loop.run(payload.intent, payload.k)
+    return asdict(result)

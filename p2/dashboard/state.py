@@ -23,6 +23,9 @@ class DashboardState:
     last_answer: str | None = None
     last_mode: str | None = None
     last_sources: list[dict[str, Any]] = field(default_factory=list)
+    # Patch Loop tab: last LoopResult returned by POST /patch
+    # ({success, intent, attempts: [...], patch: {summary, files} | None})
+    last_patch_result: dict[str, Any] | None = None
 
     def push_activity(self, timestamp: str, kind: str, message: str, max_items: int = 50) -> None:
         self.activity.insert(0, ActivityEvent(timestamp=timestamp, kind=kind, message=message))
