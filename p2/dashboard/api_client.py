@@ -17,10 +17,12 @@ class ArchitectApiClient:
         self.base_url = url.rstrip("/")
         self._fast_client = httpx.AsyncClient(base_url=self.base_url, timeout=5.0)
         self._llm_client = httpx.AsyncClient(base_url=self.base_url, timeout=300.0)
+        self._patch_client = httpx.AsyncClient(base_url=self.base_url, timeout=900.0)
 
     async def close(self) -> None:
         await self._fast_client.aclose()
         await self._llm_client.aclose()
+        await self._patch_client.aclose()
 
     async def _request(
             self,
@@ -68,9 +70,7 @@ class ArchitectApiClient:
         )
 
     async def post_patch(self, intent: str, k: int = 5) -> dict[str, Any]:
-        """POST /patch {intent, k} -> LoopResult as a dict.
-
-        TODO: same as post_ask. The loop can call the model 3 times: check
-        that the _llm_client timeout (300 s) is enough, or give it its own.
-        """
-        raise NotImplementedError
+        """Runs the patch loop; it can call the model 3 times, hence its own long timeout."""
+        return await self._request(
+            self._patch_client, "POST", "/patch", json={"intent": intent, "k": k}
+        )

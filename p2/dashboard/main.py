@@ -11,6 +11,7 @@ from state import DashboardState
 from tabs.ask import render_ask_tab
 from tabs.explorer import load_chunks_page, render_explorer_tab
 from tabs.files import render_files_tab
+from tabs.patch import render_patch_tab
 
 
 client = ArchitectApiClient()
@@ -139,11 +140,7 @@ async def index_page() -> None:
         with ui.tab_panel(t_ask):
             render_ask_tab(client, state)
         with ui.tab_panel(t_patch):
-            with ui.card().classes("m-4 bg-slate-900 border border-slate-800 p-4"):
-                ui.label("PATCH LOOP").classes("text-xs font-semibold tracking-wider text-slate-400 mb-1")
-                ui.label(
-                    "Patchs generation and validation here when Part 3 is ok "
-                ).classes("text-sm text-slate-300")
+            render_patch_tab(client, state)
 
     await refresh_index_state(record_change=False)
     await load_chunks_page(
