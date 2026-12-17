@@ -74,3 +74,11 @@ class ArchitectApiClient:
         return await self._request(
             self._patch_client, "POST", "/patch", json={"intent": intent, "k": k}
         )
+    
+    async def post_reindex(self) -> dict[str, Any]:
+        """Rebuild the whole index on demand.
+
+        Returns:
+            A dict with the number of indexed and removed files.
+        """
+        return await self._request(self._llm_client, "POST", "/reindex")

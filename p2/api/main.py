@@ -14,6 +14,8 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 import ollama_client
 import retrieval
+from bonus.reindex import full_reindex
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -199,3 +201,25 @@ def patch_route(payload: PatchRequest):
     with app.state.watcher._lock:   # the watcher waits: it never indexes a half-done attempt
         result = loop.run(payload.intent, payload.k)
     return asdict(result)
+
+
+@app.post("/reindex")
+def reindex_route():
+    """Rebuild the whole index on demand.
+
+    Returns:
+        A dict with the number of indexed and removed files.
+    """
+    indexer = app.state.indexer
+
+    def rebuild_file(rel: str) -> None:
+        indexer.remove_file(rel)
+        indexer.index_file(rel)
+
+    with app.state.watcher._lock:
+        return full_reindex(
+            disk_paths=indexer.files.scan(),
+            indexed_paths=indexer.store.indexed_path(),
+            index_file=rebuild_file,
+            remove_file=indexer.remove_file
+        )

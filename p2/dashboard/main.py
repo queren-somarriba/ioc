@@ -117,6 +117,36 @@ def render_overview() -> None:
                     ui.label(f"[{ev.timestamp}] ({ev.kind}) {ev.message}").classes("text-xs font-mono text-slate-300")
 
 
+async def run_reindex(button: ui.button) -> None:
+    """Trigger a full reindex and refresh the dashboard.
+
+    Args:
+        button: The button to disable while the request runs.
+    """
+    button.disable()
+    try:
+        res = await client.post_reindex()
+        message = f"Reindex: {res['indexed']} indexed, {res['removed']} removed"
+        state.push_activity(datetime.now().strftime("%H:%M:%S"), "reindex", message)
+        ui.notify(message, type="positive")
+        await refresh_index_state()
+        await load_chunks_page(
+            client, state, offset=0,
+            limit=int(state.chunks_page.get("limit", 20)),
+            refresh_callback=lambda: render_explorer_tab.refresh(client, state),
+        )
+    except ApiClientError as exc:
+        ui.notify(exc.message, type="negative")
+    finally:
+        button.enable()
+
+
+def render_reindex_button() -> None:
+    """Draw the on-demand reindex button."""
+    button = ui.button("Reindex", icon="sync").props("outline dense").classes("mx-4 mt-4")
+    button.on_click(lambda: run_reindex(button))
+
+
 @ui.page("/")
 async def index_page() -> None:
     ui.dark_mode(True)
@@ -154,6 +184,10 @@ async def index_page() -> None:
     asyncio.create_task(_initial_load())
 
     ui.timer(3.0, lambda: refresh_index_state(record_change=True))
+
+    with ui.tab_panel(t_overview):
+        render_reindex_button()
+        render_overview()
 
 
 app.on_shutdown(client.close)
