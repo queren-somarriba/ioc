@@ -26,6 +26,9 @@ class DashboardState:
     # Patch Loop tab: last LoopResult returned by POST /patch
     # ({success, intent, attempts: [...], patch: {summary, files} | None})
     last_patch_result: dict[str, Any] | None = None
+    # Reindex tab: last result of POST /reindex
+    # ({time, indexed, removed, chunks_before, chunks_after} | None)
+    last_reindex: dict[str, Any] | None = None
 
     def push_activity(self, timestamp: str, kind: str, message: str, max_items: int = 50) -> None:
         self.activity.insert(0, ActivityEvent(timestamp=timestamp, kind=kind, message=message))
